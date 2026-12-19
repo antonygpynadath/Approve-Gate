@@ -1,0 +1,12 @@
+{
+  "name": "approve-gate",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Zero-backend AI diff & supply-chain review gate with interactive blast-radius microworld and comprehension-gated approval receipts.",
+  "scripts": {
+    "dev": "node scripts/serve.mjs",
+    "start": "node scripts/serve.mjs",
+    "test": "node scripts/test-analyzer.mjs"
+  }
+}

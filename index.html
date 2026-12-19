@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ApproveGate — Zero-Backend Diff &amp; Supply-Chain Review Gate</title>
+    <meta
+      name="description"
+      content="Zero-backend developer review gate with static risk scoring, interactive blast-radius microworld SVG, comprehension-gated approval, and JSON review receipts."
+    />
+    <link rel="stylesheet" href="./styles.css" />
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230F172A'/%3E%3Cpath d='M16 4l10 4v7c0 6.5-4.3 11.4-10 13-5.7-1.6-10-6.5-10-13V8l10-4z' fill='%23108981' fill-opacity='0.22' stroke='%23108981' stroke-width='2'/%3E%3Cpath d='M11.5 16.5l3 3 6-6.5' fill='none' stroke='%236EE7B7' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"
+    />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <div class="brand">
+          <svg class="brand-mark" viewBox="0 0 36 36" aria-hidden="true">
+            <rect width="36" height="36" rx="9" fill="#0B1120" stroke="#24324D" />
+            <path
+              d="M18 6l10 4.2v7.2c0 6.2-4.2 10.9-10 12.6-5.8-1.7-10-6.4-10-12.6v-7.2L18 6z"
+              fill="rgba(16,137,129,0.18)"
+              stroke="#108981"
+              stroke-width="2"
+            />
+            <path
+              d="M13.5 18.2l3 3.1 6-6.6"
+              fill="none"
+              stroke="#6EE7B7"
+              stroke-width="2.2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+          <div>
+            <h1 class="brand-title">ApproveGate</h1>
+            <p class="brand-sub">Zero-backend AI diff &amp; supply-chain review gate</p>
+          </div>
+        </div>
+        <div class="topbar-right">
+          <span id="statusPill" class="status-pill blocked">
+            <span class="dot"></span>
+            <span id="statusText">BLOCKED · 0/100</span>
+          </span>
+          <button id="viewSkillBtn" type="button" class="btn btn-ghost">View Skill (.md)</button>
+          <button id="resetBtn" type="button" class="btn btn-ghost">Reset</button>
+        </div>
+      </header>
+
+      <section class="preset-bar" aria-label="Preset scenarios">
+        <div class="preset-group">
+          <span class="preset-label">Presets</span>
+          <div id="presetButtons" class="preset-group"></div>
+        </div>
+        <div class="preset-meta">
+          <span>Detected:</span>
+          <span id="inputTypeBadge" class="type-badge">empty</span>
+        </div>
+      </section>
+
+      <main class="workspace">
+        <!-- Left Column: Input + Diff Inspector + Findings -->
+        <div class="stack">
+          <section class="panel" aria-label="Diff and manifest input">
+            <div class="panel-head">
+              <div>
+                <h2 class="panel-title">Diff &amp; Manifest Inspector</h2>
+              </div>
+              <div class="preset-group">
+                <button id="expandInputBtn" type="button" class="btn btn-sm btn-ghost">Expand Editor</button>
+                <button id="clearInputBtn" type="button" class="btn btn-sm btn-ghost">Clear</button>
+              </div>
+            </div>
+
+            <div class="input-wrap">
+              <div class="input-toolbar">
+                <label for="rawInput" class="panel-sub">Paste git diff, package.json, or requirements.txt</label>
+                <span id="lineCountLabel" class="panel-sub">0 lines</span>
+              </div>
+              <textarea
+                id="rawInput"
+                class="raw-textarea"
+                spellcheck="false"
+                placeholder="Paste any git diff, package.json, or requirements.txt here..."
+              ></textarea>
+            </div>
+
+            <div id="filterBanner" class="filter-banner" hidden>
+              <span id="filterBannerText"></span>
+              <button id="clearFilterBtn" type="button" class="btn btn-sm btn-ghost">Clear filter</button>
+            </div>
+
+            <div id="diffViewer" class="diff-viewer" role="region" aria-label="Highlighted monospace diff viewer"></div>
+          </section>
+
+          <section class="panel" aria-label="Detected risk findings">
+            <div class="panel-head">
+              <h2 class="panel-title">Flagged Findings</h2>
+              <span id="findingsCountLabel" class="panel-sub">0 findings</span>
+            </div>
+            <div class="panel-body">
+              <div id="findingsList" class="findings-list"></div>
+            </div>
+          </section>
+        </div>
+
+        <!-- Right Column: Score + Microworld SVG + Comprehension Gate -->
+        <div class="stack">
+          <section class="panel" aria-label="Blast-radius score">
+            <div class="panel-head">
+              <h2 class="panel-title">Blast-Radius Score</h2>
+              <span id="gateRuleLabel" class="panel-sub">Gate threshold: &ge; 20</span>
+            </div>
+            <div class="panel-body">
+              <div class="score-grid">
+                <div id="scoreGaugeWrap"></div>
+                <div>
+                  <p id="scoreSummary" class="score-summary"></p>
+                  <div id="metricStrip" class="metric-strip"></div>
+                  <div id="sinkBars" class="sink-bars"></div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="panel" aria-label="Interactive blast-radius microworld">
+            <div class="panel-head">
+              <h2 class="panel-title">Blast-Radius Microworld</h2>
+              <div class="preset-group">
+                <span class="panel-sub">Click any node to highlight diff lines</span>
+                <button id="resetNodeBtn" type="button" class="btn btn-sm btn-ghost" hidden>Reset view</button>
+              </div>
+            </div>
+            <div class="panel-body">
+              <div id="microworldWrap" class="microworld-wrap"></div>
+              <div id="mwCaption" class="mw-caption"></div>
+            </div>
+          </section>
+
+          <section class="panel" aria-label="Comprehension-gated approval">
+            <div class="panel-head">
+              <h2 class="panel-title">Comprehension Gate &amp; Receipt</h2>
+              <div id="quizProgress" class="quiz-progress"></div>
+            </div>
+            <div class="panel-body">
+              <div id="gateContent"></div>
+              <button id="approveBtn" type="button" class="btn btn-approve" disabled>
+                Approve &amp; Export Receipt
+              </button>
+              <div id="receiptPanel" class="receipt-panel" hidden></div>
+            </div>
+          </section>
+        </div>
+      </main>
+    </div>
+
+    <div id="skillModal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="skillModalTitle">
+      <div class="modal-card">
+        <div class="panel-head">
+          <h2 id="skillModalTitle" class="panel-title">skills/approve-gate.md</h2>
+          <div class="preset-group">
+            <button id="copySkillBtn" type="button" class="btn btn-sm">Copy Markdown</button>
+            <button id="downloadSkillBtn" type="button" class="btn btn-sm btn-ghost">Download</button>
+            <button id="closeSkillModalBtn" type="button" class="btn btn-sm btn-ghost">Close</button>
+          </div>
+        </div>
+        <div class="modal-body">
+          <pre id="skillModalPre" class="modal-pre">Loading skill definition…</pre>
+        </div>
+      </div>
+    </div>
+
+    <div id="toast" class="toast" hidden role="status" aria-live="polite"></div>
+
+    <script type="module" src="./src/app.js"></script>
+  </body>
+</html>
